@@ -82,8 +82,18 @@ Python 3.11 con uv. En esta Mac Intel hacen falta `numba<0.61`, `llvmlite<0.44`,
 uv venv --python 3.11 && .venv/bin/python -m unittest discover -s tests -t .
 ```
 
-Las rutas a kitara son absolutas en `check/Cargo.toml`, `transcribe.sh` y `render.sh`: si el
-repo se renombra o se mueve, hay que tocarlas.
+**El entorno recién instalado no arranca con las versiones que resuelve uv.** basic-pitch
+trae TensorFlow 2.14, que se compiló contra numpy 1, y la resolución instala numpy 2: al
+importar sale `_ARRAY_API not found` y `Unable to convert function return value to a Python
+type`. Y `resampy` necesita `pkg_resources`, que ya no viene en setuptools nuevos. Las dos
+cosas se arreglan fijando versiones, y hay que hacerlo después de instalar:
+
+```bash
+uv pip install "numpy<2" "setuptools<81"
+```
+
+Las rutas a kitara son absolutas en `transcribe.sh` y `render.sh`, y relativa en
+`check/Cargo.toml`: si el repo se renombra o se mueve, hay que tocarlas.
 
 El seguidor de pulso necesita el modelo de Beat This en ONNX, 190 MB, que va fuera de git:
 
